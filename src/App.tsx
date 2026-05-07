@@ -1,16 +1,20 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import LandingPage from './components/landingPage/LandingPage';
-import TripWorkflow from './components/tripWorkFlow/TripWorkflow';
+// App.tsx or router configuration
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import LandingPage from './pages/LandingPage';
+import PlanPage from './pages/PlanPage';
+import SuggestionsPage from './pages/SuggestionsPage';
+import TripDetailsPage from './pages/TripDetailsPage';
 
-function App() {
+export default function App() {
   return (
-    <Router>
+    <BrowserRouter>
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/planning" element={<TripWorkflow />} />
+        <Route path="/landing" element={<LandingPage />} />
+        <Route path="/plan" element={<PlanPage />} />
+        <Route path="/suggestions" element={<SuggestionsPage />} />
+        <Route path="/tripdetails/:id" element={<TripDetailsPage />} />
       </Routes>
-    </Router>
+    </BrowserRouter>
   );
 }
-
-export default App;

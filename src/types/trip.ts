@@ -23,21 +23,18 @@ export type TripType =
   | 'family' 
   | 'business';
 
-export type TravelPace = 
-  | 'relaxed' 
-  | 'moderate' 
-  | 'packed';
+export type TravelPace = 'relaxed' | 'moderate' | 'fast-paced' | 'very-fast';
 
 // ============================================
-// SCOUT RESPONSE - Destination Suggestions Only
+// DESTINATION TYPES (Updated for Scout Agent)
 // ============================================
 
 export interface ScoutResponse {
-  destinations: DestinationSuggestion[];
+  destinations: Destination[];
   searchContext: SearchContext;
 }
 
-export interface DestinationSuggestion {
+export interface Destination {
   name: string;
   country: string;
   matchScore: number;
@@ -48,9 +45,13 @@ export interface DestinationSuggestion {
   highlights: string[];
   estimatedCost: CostEstimate;
   idealDuration: string;
+  visaRequired: boolean;
+  visaInfo: string;
+  directFlightsFromIndia: boolean;
+  indianTravelTips: string[];
   tags: string[];
-  imageQuery: string; // Add this for the AI to provide search terms
-  imageUrl?: string;  // Add this for the frontend to render
+  imageQuery: string;
+  imageUrl?: string;
 }
 
 export interface WeatherBrief {
@@ -61,13 +62,11 @@ export interface WeatherBrief {
 
 export interface CostEstimate {
   currency: string;
-  costLevel: CostLevel;
+  costLevel: 'budget' | 'moderate' | 'luxury';
   dailyBudgetPerPerson: number;
   flightCostFromOrigin: number;
   note: string;
 }
-
-export type CostLevel = 'budget' | 'moderate' | 'expensive' | 'luxury';
 
 export interface SearchContext {
   origin: string;
@@ -78,22 +77,277 @@ export interface SearchContext {
 }
 
 // ============================================
-// COMPONENT STATE
+// TRANSPORT AGENT TYPES
 // ============================================
 
-export interface ScoutState {
-  isThinking: boolean;
-  progress: number;
-  statusMessage: string;
-  error: string | null;
-  tripInput: TripInput | null;
-  response: ScoutResponse | null;
+export interface TransportResponse {
+  options: TransportOption[];
+  comparison: {
+    fastest: string;
+    cheapest: string;
+    mostScenic: string;
+    mostEcoFriendly: string;
+  };
+  summary: {
+    recommendedOption: string;
+    reason: string;
+    averagePrice: number;
+    averageDuration: string;
+    currency: string;
+  };
+  searchContext: {
+    origin: string;
+    destination: string;
+    dates: string;
+    travelers: number;
+    preferences: string[];
+  };
 }
 
-// Add after existing types in trip.ts
+export interface TransportOption {
+  id: string;
+  type: 'flight' | 'train' | 'bus' | 'ferry' | 'car' | 'multiModal';
+  name: string;
+  description: string;
+  totalDuration: string;
+  totalDurationMinutes: number;
+  totalDistance: string;
+  segments: TransportSegment[];
+  priceBreakdown: PriceBreakdown;
+  totalPrice: number;
+  pricePerPerson: number;
+  bookingTips: string;
+  baggageInfo: string;
+  cancellationPolicy: string;
+  ecoScore: number;
+  comfortScore: number;
+  convenienceScore: number;
+  bestFor: string[];
+  warnings: string[];
+  imageQuery: string;
+  imageUrl: string;
+}
+
+export interface TransportSegment {
+  id: string;
+  mode: 'flight' | 'train' | 'bus' | 'ferry' | 'car';
+  from: string;
+  to: string;
+  departureTime: string;
+  arrivalTime: string;
+  duration: string;
+  carrier: string;
+  flightNumber?: string;
+  trainNumber?: string;
+  busNumber?: string;
+  vesselName?: string;
+  class: string;
+  price: number;
+  currency: string;
+  notes: string;
+}
+
+export interface PriceBreakdown {
+  basePrice: number;
+  taxes: number;
+  fees: number;
+  baggageFees: number;
+  totalPrice: number;
+  currency: string;
+  pricePerPerson: number;
+}
 
 // ============================================
-// NAVIGATOR AGENT TYPES
+// HOTEL AGENT TYPES
+// ============================================
+
+export interface HotelResponse {
+  accommodations: Accommodation[];
+  summary: HotelSummary;
+  searchContext: {
+    destination: string;
+    dates: string;
+    duration: number;
+    budget: number;
+    travelers: number;
+    preferences: string[];
+  };
+}
+
+export interface Accommodation {
+  id: string;
+  name: string;
+  propertyType: string;
+  matchScore: number;
+  description: string;
+  address: {
+    street: string;
+    city: string;
+    country: string;
+    nearbyLandmarks: string[];
+    distanceToCenter: string;
+  };
+  starRating: number;
+  guestRating: number;
+  totalGuestRatingCount: number;
+  priceBreakdown: {
+    currency: string;
+    pricePerNight: number;
+    totalNights: number;
+    basePrice: number;
+    taxesAndFees: number;
+    totalPrice: number;
+    pricePerPerson: number;
+  };
+  deals: {
+    hasDeal: boolean;
+    dealType?: string;
+    dealDescription?: string;
+    savingsAmount?: number;
+    savingsPercentage?: number;
+    dealConditions?: string;
+  };
+  roomTypes: RoomType[];
+  amenities: AmenityCategory[];
+  policies: {
+    checkIn: string;
+    checkOut: string;
+    cancellation: string;
+    paymentMethods: string[];
+    petPolicy: string;
+    childPolicy: string;
+  };
+  uniqueSellingPoints: string[];
+  recommendedFor: string[];
+  imageQuery: string;
+  imageUrl: string;
+  bookingUrl: string;
+  notes: string;
+}
+
+export interface RoomType {
+  name: string;
+  maxOccupancy: number;
+  bedType: string;
+  pricePerNight: number;
+  available: boolean;
+  features: string[];
+}
+
+export interface AmenityCategory {
+  category: string;
+  items: string[];
+}
+
+export interface HotelSummary {
+  bestValuePick: string;
+  luxuryPick: string;
+  budgetPick: string;
+  averageNightlyRate: number;
+  totalEstimatedCost: number;
+  potentialSavings: number;
+}
+
+// ============================================
+// BUDGET AGENT TYPES
+// ============================================
+
+export interface BudgetResponse {
+  totalBudget: {
+    currency: string;
+    currencySymbol: string;
+    totalEstimated: number;
+    totalOptimized: number;
+    potentialSavings: number;
+    savingsPercentage: number;
+    budgetBuffer: number;
+    finalRecommended: number;
+  };
+  breakdown: BudgetBreakdown;
+  dailyBudget: {
+    averagePerDay: number;
+    optimizedPerDay: number;
+    breakdown: {
+      accommodation: number;
+      food: number;
+      transportation: number;
+      activities: number;
+      misc: number;
+    };
+    currency: string;
+  };
+  expenseCategories: ExpenseCategory[];
+  savingOpportunities: SavingOpportunity[];
+  financialTips: {
+    currencyExchange: string[];
+    paymentMethods: string[];
+    hiddenCosts: string[];
+    tippingGuide: {
+      restaurants: string;
+      hotels: string;
+      tours: string;
+      taxis: string;
+      spas?: string;
+    };
+  };
+  gstAndTaxes: {
+    gstOnPackages: string;
+    tcsOnInternationalSpends: string;
+    travelInsuranceGst: string;
+    forexGst: string;
+    note?: string;
+  };
+  searchContext: {
+    destination: string;
+    dates: string;
+    duration: number;
+    budget: number;
+    travelers: number;
+    currency: string;
+  };
+}
+
+export interface BudgetBreakdown {
+  preTrip: BudgetCategory;
+  duringTrip: BudgetCategory;
+  postTrip: BudgetCategory;
+  emergency: BudgetCategory;
+}
+
+export interface BudgetCategory {
+  category: string;
+  percentage: number;
+  items: BudgetItem[];
+  subtotal: number;
+  optimizedSubtotal: number;
+}
+
+export interface BudgetItem {
+  name: string;
+  estimatedCost: number;
+  optimizedCost: number;
+  notes: string;
+}
+
+export interface ExpenseCategory {
+  category: string;
+  allocated: number;
+  actual: number;
+  remaining: number;
+  items: string[];
+  tips: string;
+}
+
+export interface SavingOpportunity {
+  title: string;
+  description: string;
+  potentialSavings: number;
+  difficulty: 'Easy' | 'Medium' | 'Hard';
+  category: string;
+}
+
+// ============================================
+// NAVIGATOR AGENT TYPES (Legacy - Keep for compatibility)
 // ============================================
 
 export interface TransportPlan {
@@ -190,21 +444,90 @@ export interface TransportBudget {
 export type PlanningStep = 
   | 'input' 
   | 'scout-results' 
-  | 'navigator-planning' 
-  | 'navigator-results' 
-  | 'concierge-planning'
-  | 'concierge-results'
-  | 'accountant-planning'
-  | 'accountant-results'
-  | 'quartermaster-planning'
+  | 'transport-planning'
+  | 'transport-results'
+  | 'hotel-planning'
+  | 'hotel-results'
+  | 'budget-planning'
+  | 'budget-results'
   | 'complete';
 
 export interface TripPlanningState {
   currentStep: PlanningStep;
   tripInput: TripInput | null;
-  selectedDestination: DestinationSuggestion | null;
+  selectedDestination: Destination | null;
   scoutResponse: ScoutResponse | null;
-  transportPlan: TransportPlan | null;
+  transportResponse: TransportResponse | null;
+  hotelResponse: HotelResponse | null;
+  budgetResponse: BudgetResponse | null;
   activeAgents: string[];
   messages: string[];
+  errors: string[];
+}
+
+// ============================================
+// COMPONENT STATE
+// ============================================
+
+export interface ScoutState {
+  isThinking: boolean;
+  progress: number;
+  statusMessage: string;
+  error: string | null;
+  tripInput: TripInput | null;
+  response: ScoutResponse | null;
+}
+
+export interface TransportState {
+  isThinking: boolean;
+  progress: number;
+  statusMessage: string;
+  error: string | null;
+  response: TransportResponse | null;
+}
+
+export interface HotelState {
+  isThinking: boolean;
+  progress: number;
+  statusMessage: string;
+  error: string | null;
+  response: HotelResponse | null;
+}
+
+export interface BudgetState {
+  isThinking: boolean;
+  progress: number;
+  statusMessage: string;
+  error: string | null;
+  response: BudgetResponse | null;
+}
+
+// ============================================
+// UTILITY TYPES
+// ============================================
+
+export type AgentType = 'scout' | 'transport' | 'hotel' | 'budget';
+
+export interface AgentResponse {
+  scout?: ScoutResponse;
+  transport?: TransportResponse;
+  hotel?: HotelResponse;
+  budget?: BudgetResponse;
+}
+
+export interface AgentError {
+  agent: AgentType;
+  error: string;
+  timestamp: Date;
+}
+
+export interface TripSummary {
+  destination: Destination;
+  transport: TransportOption;
+  accommodation: Accommodation;
+  budget: BudgetResponse;
+  totalCost: number;
+  totalSavings: number;
+  duration: number;
+  travelers: number;
 }
